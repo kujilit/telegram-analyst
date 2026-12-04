@@ -73,3 +73,9 @@ h1 em{color:var(--accent)}
  .hero-actions{gap:10px}
  .text-btn{font-size:9px}
 }
+
+/* Empty state: focus attention on channel search until data is ready */
+.shell:not(.has-data) .main>.section-block{display:none}
+.shell:not(.has-data) .hero-actions{display:none}
+.shell:not(.has-data) .hero{min-height:360px}
+@media(max-width:760px){.shell:not(.has-data) .hero{min-height:0;padding-bottom:26px}}
