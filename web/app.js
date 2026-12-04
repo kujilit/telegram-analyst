@@ -10,15 +10,7 @@
   let allRows=[], charts={}, currentSort='views', page=0, selectedYear=2025, dataReady=false;
   const pageSize=8;
   const showToast=msg=>{const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)};
-  const openFile=()=>$('fileInput').click();
-  $('sideUpload').onclick=openFile;$('topUpload').onclick=openFile;$('browseFile').onclick=openFile;
-  $('closeModal').onclick=()=>$('welcomeModal').classList.add('hidden');
   $('themeToggle').onclick=()=>document.body.classList.toggle('dark');
-  $('fileInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f)await importFile(f);e.target.value=''});
-  const dz=$('dropzone');
-  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('dragover')}));
-  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('dragover')}));
-  dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)importFile(f)});
   function normalize(x){
     const value=x.date??x.datetime??x.timestamp??x.created_at??x.message_date??'';
     const date=value instanceof Date?value:new Date(value);
@@ -34,22 +26,54 @@
     const headers=rows.shift().map(x=>x.trim().replace(/^\uFEFF/,''));
     return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??''])));
   }
-  async function importFile(file){
-    if(file.size>50*1024*1024){showToast('Файл превышает лимит 50 МБ');return}
-    try{
-      const content=await file.text();let data;
-      if(file.name.toLowerCase().endsWith('.csv'))data=parseCSV(content);
-      else{const parsed=JSON.parse(content);data=Array.isArray(parsed)?parsed:(parsed.data??parsed.messages??parsed.results??parsed.items??[]);if(!Array.isArray(data))throw new Error('В JSON не найден массив сообщений')}
-      if(!data.length)throw new Error('В файле нет сообщений');
+  async function analyzeChannel(channel, year) {
+    const apiBase = String(window.TELEGRAM_ANALYST_API_URL || '').replace(/\\/$/, '');
+    if (!apiBase || apiBase.includes('YOUR-BACKEND-URL')) {
+      showToast('Сначала настройте адрес backend API в web/config.js');
+      $('channelHint').textContent='Frontend опубликован на GitHub Pages. Для получения данных нужен запущенный FastAPI backend.';
+      return;
+    }
+    const normalizedChannel = channel.trim().replace(/^https?:\\/\\/(www\\.)?t\\.me\\//i, '').replace(/^@/, '').replace(/\\/$/, '');
+    if (!/^[a-zA-Z0-9_]{4,}$/.test(normalizedChannel)) {
+      showToast('Введите @username или публичную ссылку t.me');
+      return;
+    }
+    const from = new Date(Date.UTC(year, 0, 1, 0, 0, 0)).toISOString();
+    const to = new Date(Date.UTC(year, 11, 31, 23, 59, 59)).toISOString();
+    const button=$('analyzeButton');button.disabled=true;button.classList.add('loading');
+    button.innerHTML='Анализируем…';
+    $('channelHint').textContent='Получаем публикации канала и рассчитываем показатели. Это может занять несколько минут.';
+    try {
+      const params=new URLSearchParams({channel:normalizedChannel,date_from:from,date_to:to,limit:'10000'});
+      const response=await fetch(apiBase+'/analyze?'+params.toString(),{method:'POST',headers:{'Accept':'application/json'}});
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(payload.detail || 'Ошибка API: HTTP '+response.status);
+      const data=payload.data ?? payload.messages ?? [];
+      if(!Array.isArray(data) || !data.length) throw new Error('За выбранный год публикаций не найдено');
       allRows=data.map(normalize).filter(x=>x.date);
-      if(!allRows.length)throw new Error('Не найдена корректная колонка даты (date)');
-      dataReady=true;const years=[...new Set(allRows.map(r=>r.date.getFullYear()))].sort((a,b)=>b-a);
-      $('yearSelect').innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('');
-      selectedYear=years[0];$('yearSelect').value=selectedYear;$('welcomeModal').classList.add('hidden');
-      $('channelLabel').textContent=file.name;$('channelAvatar').textContent=file.name[0].toUpperCase();
-      render();showToast(`Загружено сообщений: ${number(allRows.length)}`);
-    }catch(err){showToast('Ошибка импорта: '+err.message)}
+      if(!allRows.length) throw new Error('API вернул данные без корректных дат');
+      dataReady=true;selectedYear=year;
+      $('yearSelect').innerHTML='<option value="'+year+'">'+year+'</option>';
+      $('yearSelect').value=year;
+      $('channelLabel').textContent='@'+normalizedChannel;
+      $('channelAvatar').textContent=normalizedChannel[0].toUpperCase();
+      $('shareBtn').disabled=false;$('downloadReport').disabled=false;
+      render();
+      $('channelHint').textContent='Готово: загружено '+number(allRows.length)+' публикаций.';
+      document.querySelector('#activity').scrollIntoView({behavior:'smooth',block:'start'});
+    } catch(error) {
+      $('channelHint').textContent='Не удалось получить аналитику. '+error.message;
+      showToast(error.message);
+    } finally {
+      button.disabled=false;button.classList.remove('loading');button.innerHTML='Получить аналитику <span>↗</span>';
+    }
   }
+  $('channelForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    const channel=$('channelInput').value;
+    const year=Number($('channelYear').value);
+    analyzeChannel(channel,year);
+  });
   $('yearSelect').addEventListener('change',e=>{selectedYear=+e.target.value;render()});
   const sum=(arr,key)=>arr.reduce((s,x)=>s+(Number(x[key])||0),0);
   const median=values=>{if(!values.length)return 0;const a=[...values].sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};
