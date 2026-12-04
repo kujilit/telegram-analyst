@@ -135,5 +135,4 @@ webencodings==0.5.1
 websocket-client==1.8.0
 wordcloud==1.9.4
 zipp==3.23.0
-fastapi==0.115.12
 uvicorn[standard]==0.34.0
