@@ -1,63 +1,47 @@
-# Telegram Wrapped — веб-интерфейс
+# Telegram Wrapped — frontend и JavaScript API
 
-Статический интерфейс GitHub Pages для анализа публичных Telegram-каналов.
+Приложение получает публикации публичных Telegram-каналов через Cloudflare Worker. Python для веб-сценария не требуется.
 
-## Как это работает
+## 1. Развернуть API на Cloudflare Workers
 
-1. Пользователь вводит `@username` или ссылку `https://t.me/channel`.
-2. Выбирает год.
-3. Браузер отправляет запрос в FastAPI backend.
-4. Backend получает сообщения через Telethon, рассчитывает тональность и возвращает JSON.
-5. Интерфейс строит графики и сводку.
+1. Откройте Cloudflare Dashboard → **Workers & Pages**.
+2. Создайте Worker, например `telegram-analytics`.
+3. Скопируйте содержимое `web/worker.js` в редактор Worker.
+4. Нажмите **Deploy** и скопируйте адрес вида `https://telegram-analytics.<account>.workers.dev`.
 
-GitHub Pages размещает только frontend. Python/Telethon и модель тональности должны работать на отдельном сервере.
+Worker запрашивает публичную веб-страницу `https://t.me/s/<channel>`, собирает сообщения и возвращает JSON. Вход в Telegram и API-ключи не требуются.
 
-## Настройка frontend
+## 2. Подключить frontend
 
-В `config.js` укажите публичный URL backend:
+В `web/config.js` вставьте URL Worker:
 
 ```js
-window.TELEGRAM_ANALYST_API_URL = "https://your-api-domain.example";
+window.TELEGRAM_ANALYST_API_URL = "https://telegram-analytics.<account>.workers.dev";
 ```
 
-Backend должен быть доступен по HTTPS и разрешать CORS для домена GitHub Pages, например:
-
-`https://kujilit.github.io`
-
-## Запуск backend
-
-Установите зависимости и задайте переменные окружения:
-
-- `API_ID` — Telegram API ID из my.telegram.org
-- `API_HASH` — Telegram API Hash
-- `SESSION_STRING` — Telethon StringSession авторизованного аккаунта
-- `FRONTEND_ORIGINS` — разрешённые origins через запятую, например `https://kujilit.github.io`
-
-Запуск:
-
-```bash
-pip install -r requirements.txt
-uvicorn scripts.main:app --host 0.0.0.0 --port 8000
-```
-
-Проверка:
-
-```bash
-curl https://your-api-domain.example/health
-```
-
-Для создания `SESSION_STRING` один раз авторизуйте Telethon-клиент локально и сохраните строку в секреты хостинга. Не публикуйте API_HASH или SESSION_STRING в GitHub и не передавайте их в браузер.
+После коммита GitHub Pages начнёт обращаться к Worker.
 
 ## API
 
-`POST /analyze?channel=durov&date_from=2025-01-01T00:00:00Z&date_to=2025-12-31T23:59:59Z&limit=10000`
+- `GET /health` — проверка доступности.
+- `GET /analyze?channel=durov&date_from=2025-01-01T00:00:00Z&date_to=2025-12-31T23:59:59Z` — сбор публикаций.
 
-Ответ содержит `channel`, `count` и массив `data`.
+По умолчанию Worker просматривает до 30 страниц Telegram, максимум 40. Это ограничивает время выполнения и объём запросов. При необходимости значение можно передать параметром `pages` (1–40).
 
-## Ограничения
+## Ограничения публичного источника
 
-- Канал должен быть публичным и доступным Telegram-аккаунту, чья Telethon-сессия используется backend.
-- Сбор и анализ больших каналов может занять несколько минут; сейчас запрос синхронный и имеет лимит 10 000 сообщений.
-- Модель Transformers загружается на backend и требует достаточно памяти/диска.
-- Не используйте бесплатный хостинг с ограничениями памяти, не проверив, что он способен загрузить PyTorch и модель.
-- Не вводите секреты Telegram API на сайте: они хранятся только в переменных окружения backend.
+- Поддерживаются публичные каналы, доступные через `t.me/s/`.
+- История ограничена количеством страниц, которые Worker успевает получить.
+- Telegram не показывает в публичной веб-версии все показатели: пересылки могут быть недоступны, счётчики реакций зависят от разметки страницы.
+- Тональность рассчитывается простой русско-английской словарной эвристикой, а не ML-моделью. Это ориентир, не полноценная лингвистическая оценка.
+- Worker не обходит приватность каналов и не получает доступ к закрытым сообщениям.
+
+## Локальная проверка
+
+Откройте Worker URL в браузере с `/health`. Затем проверьте запрос:
+
+```
+https://<worker>.workers.dev/analyze?channel=durov&date_from=2025-01-01T00:00:00Z&date_to=2025-12-31T23:59:59Z
+```
+
+Для веб-аналитики Python, Telethon и Telegram API credentials больше не нужны.
