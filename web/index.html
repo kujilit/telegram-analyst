@@ -47,17 +47,17 @@
       <section class="hero" id="overview">
         <div class="hero-copy">
           <div class="eyebrow"><span class="eyebrow-line"></span> ВАШ ГОД В TELEGRAM</div>
-          <h1>Год, который<br>остался <em>в сообщениях.</em></h1>
-          <p>Посмотрите на свой год со стороны. Цифры, привычки и настроение — всё в одном месте.</p>
-          <div class="hero-meta"><span class="avatar" id="channelAvatar">T</span><span id="channelLabel">Ваш Telegram-канал</span><span class="meta-sep">·</span><span id="periodLabel">январь — декабрь 2025</span></div>
+          <h1>Аналитика <em>Telegram-канала</em></h1>
+          <p>Публикации, охваты, вовлечённость и динамика аудитории за выбранный период.</p>
+          <div class="hero-meta"><span class="avatar" id="channelAvatar">T</span><span id="channelLabel">Канал не выбран</span><span class="meta-sep">·</span><span id="periodLabel">выберите период</span></div>
           <form class="channel-form" id="channelForm">
-            <label for="channelInput">ССЫЛКА НА TELEGRAM-КАНАЛ</label>
+            <label for="channelInput">ПУБЛИЧНЫЙ TELEGRAM-КАНАЛ</label>
             <div class="channel-form-row">
-              <input id="channelInput" name="channel" type="text" placeholder="@durov или https://t.me/durov" autocomplete="off" required>
+              <input id="channelInput" name="channel" type="text" placeholder="@channel или https://t.me/channel" autocomplete="off" required>
               <select id="channelYear" aria-label="Год анализа"><option value="2025">2025</option><option value="2026">2026</option></select>
               <button class="primary-btn" id="analyzeButton" type="submit">Получить аналитику <span>↗</span></button>
             </div>
-            <p class="channel-hint" id="channelHint">Введите публичный канал или его ссылку. Анализ займёт некоторое время.</p>
+            <p class="channel-hint" id="channelHint">Введите username или ссылку на публичный канал.</p>
           </form>
           <div class="hero-actions"><button class="text-btn" id="shareBtn" disabled>Поделиться итогами ↗</button><button class="text-btn" id="downloadReport" disabled>Скачать отчёт ↓</button></div>
         </div>
@@ -149,12 +149,12 @@
         <div class="section-head"><div><div class="eyebrow">05 / АРХИВ</div><h2>Сообщения года</h2><p class="section-sub">Найдите публикации с наибольшим откликом</p></div><button class="outline-btn" id="exportCsv">Экспорт CSV ↓</button></div>
         <div class="panel table-panel">
           <div class="table-toolbar"><div class="tab-group"><button class="filter-tab active" data-sort="views">По просмотрам</button><button class="filter-tab" data-sort="reactions">По реакциям</button><button class="filter-tab" data-sort="date">Новые</button></div><span class="tiny-tag" id="tableCount">0 СООБЩЕНИЙ</span></div>
-          <div class="table-scroll"><table><thead><tr><th>СООБЩЕНИЕ</th><th>ДАТА</th><th>ПРОСМОТРЫ</th><th>РЕАКЦИИ</th><th>ТОНАЛЬНОСТЬ</th></tr></thead><tbody id="messagesTable"><tr><td colspan="5" class="empty-cell">Загрузите файл анализа, чтобы увидеть сообщения</td></tr></tbody></table></div>
+          <div class="table-scroll"><table><thead><tr><th>СООБЩЕНИЕ</th><th>ДАТА</th><th>ПРОСМОТРЫ</th><th>РЕАКЦИИ</th><th>ТОНАЛЬНОСТЬ</th></tr></thead><tbody id="messagesTable"><tr><td colspan="5" class="empty-cell">Введите канал, чтобы увидеть публикации</td></tr></tbody></table></div>
           <div class="table-footer"><span id="tablePageInfo">—</span><div><button class="pagination" id="prevPage" disabled>←</button><button class="pagination" id="nextPage" disabled>→</button></div></div>
         </div>
       </section>
 
-      <footer class="footer"><div class="brand"><span class="brand-mark">t.</span><span>telegram<span class="brand-muted">/wrapped</span></span></div><span>Сделано из сообщений. Анализ выполняется на сервере проекта.</span><span>© 2026</span></footer>
+      <footer class="footer"><div class="brand"><span class="brand-mark">t.</span><span>telegram<span class="brand-muted">/wrapped</span></span></div><span>Сделано из сообщений. Сбор данных из публичной версии Telegram.</span><span>© 2026</span></footer>
     </main>
   </div>
 
