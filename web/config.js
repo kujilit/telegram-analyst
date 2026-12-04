@@ -1,3 +1,3 @@
-// URL вашего развернутого FastAPI backend. Пример: https://telegram-analyst-api.onrender.com
-// GitHub Pages не запускает Python: backend должен быть опубликован отдельно.
+// URL опубликованного Cloudflare Worker, например:
+// https://telegram-analytics.<account>.workers.dev
 window.TELEGRAM_ANALYST_API_URL = "";
