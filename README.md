@@ -21,17 +21,14 @@
 
 Дополнительные инструкции по конкретным каталогам доступны в их README-файлах.
 
+
 ## Веб-интерфейс Telegram Wrapped
 
-В каталоге `web/` находится frontend для GitHub Pages. Пользователь вводит публичный username/ссылку канала и год, после чего интерфейс обращается к FastAPI API.
+В каталоге `web/` находится frontend и JavaScript API для получения данных публичных Telegram-каналов.
 
-**Важно:** GitHub Pages размещает только статические файлы. API с Telethon и моделью анализа тональности нужно запустить отдельно. Инструкция по настройке frontend и backend: [web/README.md](web/README.md).
+- Frontend: GitHub Pages.
+- Сбор сообщений: Cloudflare Worker (`web/worker.js`).
+- Настройка адреса Worker: `web/config.js`.
+- Развёртывание и ограничения: [web/README.md](web/README.md).
 
-Для подключения API задайте URL в `web/config.js`:
-
-```js
-window.TELEGRAM_ANALYST_API_URL = "https://your-api-domain.example";
-```
-
-Секреты Telegram API и Telethon session должны храниться только в переменных окружения backend.
-
+Для веб-аналитики Python, Telethon и Telegram API credentials не требуются. Старые Python-скрипты в `scripts/` оставлены для локальных экспериментов и не участвуют в работе сайта.
