@@ -44,10 +44,10 @@
     button.innerHTML='Анализируем…';
     $('channelHint').textContent='Получаем публикации канала и рассчитываем показатели. Это может занять несколько минут.';
     try {
-      const params=new URLSearchParams({channel:normalizedChannel,date_from:from,date_to:to,limit:'10000'});
+      const params=new URLSearchParams({channel:normalizedChannel,date_from:from,date_to:to});
       const response=await fetch(apiBase+'/analyze?'+params.toString(),{method:'POST',headers:{'Accept':'application/json'}});
       const payload=await response.json().catch(()=>({}));
-      if(!response.ok) throw new Error(payload.detail || 'Ошибка API: HTTP '+response.status);
+      if(!response.ok) throw new Error(payload.error || payload.detail || 'Ошибка API: HTTP '+response.status);
       const data=payload.data ?? payload.messages ?? [];
       if(!Array.isArray(data) || !data.length) throw new Error('За выбранный год публикаций не найдено');
       allRows=data.map(normalize).filter(x=>x.date);
@@ -59,7 +59,7 @@
       $('channelAvatar').textContent=normalizedChannel[0].toUpperCase();
       $('shareBtn').disabled=false;$('downloadReport').disabled=false;
       render();
-      $('channelHint').textContent='Готово: загружено '+number(allRows.length)+' публикаций.';
+      $('channelHint').textContent='Готово: '+number(allRows.length)+' публикаций.'+(payload.truncated?' Показана последняя часть истории.':'')+(payload.notice?' '+payload.notice:'');
       document.querySelector('#activity').scrollIntoView({behavior:'smooth',block:'start'});
     } catch(error) {
       $('channelHint').textContent='Не удалось получить аналитику. '+error.message;
