@@ -10,8 +10,6 @@ load_dotenv()
 API_ID = os.getenv("API_ID")
 API_HASH = os.getenv("API_HASH")
 
-CLIENT = TelegramClient("session", API_ID, API_HASH)
-
 DATE_FROM = datetime(2025, 1, 1, tzinfo=timezone.utc)
 DATE_TO = datetime(2025, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
 
@@ -54,7 +52,7 @@ async def collect_channel_messages(
 
 
 async def main(cahnnel_name: str):
-    client = TelegramClient("session", API_ID, API_HASH)
+    client = TelegramClient("session", int(API_ID), API_HASH)
 
     async with client:
         return await collect_channel_messages(
