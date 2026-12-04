@@ -28,8 +28,8 @@
         <a class="nav-link" href="#details"><span>▤</span> Сообщения</a>
       </nav>
       <div class="sidebar-bottom">
-        <div class="privacy"><span class="privacy-dot"></span><div><b>Данные остаются у вас</b><small>Обработка в браузере</small></div></div>
-        <button class="side-upload" id="sideUpload">＋ Загрузить данные</button>
+        
+        
         <div class="side-foot">TELEGRAM WRAPPED · 2026</div>
       </div>
     </aside>
@@ -38,9 +38,9 @@
       <header class="topbar">
         <div class="breadcrumbs">МОЯ АНАЛИТИКА <span>/</span> <b id="crumbYear">2025</b></div>
         <div class="top-actions">
-          <span class="status"><i></i> Локальный режим</span>
+          
           <button class="icon-btn" id="themeToggle" title="Переключить тему">◐</button>
-          <button class="top-upload" id="topUpload">Импорт данных <span>↥</span></button>
+          
         </div>
       </header>
 
@@ -50,7 +50,16 @@
           <h1>Год, который<br>остался <em>в сообщениях.</em></h1>
           <p>Посмотрите на свой год со стороны. Цифры, привычки и настроение — всё в одном месте.</p>
           <div class="hero-meta"><span class="avatar" id="channelAvatar">T</span><span id="channelLabel">Ваш Telegram-канал</span><span class="meta-sep">·</span><span id="periodLabel">январь — декабрь 2025</span></div>
-          <div class="hero-actions"><button class="primary-btn" id="shareBtn">Поделиться итогами <span>↗</span></button><button class="text-btn" id="downloadReport">Скачать отчёт ↓</button></div>
+          <form class="channel-form" id="channelForm">
+            <label for="channelInput">ССЫЛКА НА TELEGRAM-КАНАЛ</label>
+            <div class="channel-form-row">
+              <input id="channelInput" name="channel" type="text" placeholder="@durov или https://t.me/durov" autocomplete="off" required>
+              <select id="channelYear" aria-label="Год анализа"><option value="2025">2025</option><option value="2026">2026</option></select>
+              <button class="primary-btn" id="analyzeButton" type="submit">Получить аналитику <span>↗</span></button>
+            </div>
+            <p class="channel-hint" id="channelHint">Введите публичный канал или его ссылку. Анализ займёт некоторое время.</p>
+          </form>
+          <div class="hero-actions"><button class="text-btn" id="shareBtn" disabled>Поделиться итогами ↗</button><button class="text-btn" id="downloadReport" disabled>Скачать отчёт ↓</button></div>
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -149,19 +158,9 @@
     </main>
   </div>
 
-  <input id="fileInput" type="file" accept=".json,.csv,application/json,text/csv" hidden />
+
   <div class="toast" id="toast" role="status"></div>
-  <div class="modal-backdrop" id="welcomeModal">
-    <div class="welcome-modal">
-      <button class="modal-close" id="closeModal" aria-label="Закрыть">×</button>
-      <div class="modal-mark">t.</div><div class="eyebrow">ВАША ИСТОРИЯ В ЦИФРАХ</div>
-      <h2>Начнём с ваших<br><em>данных.</em></h2>
-      <p>Загрузите JSON или CSV, полученный в результате анализа Telegram. Мы построим персональный отчёт прямо в браузере.</p>
-      <div class="dropzone" id="dropzone"><div class="upload-icon">↥</div><b>Перетащите файл сюда</b><span>или <button id="browseFile">выберите на компьютере</button></span><small>JSON или CSV · до 50 МБ</small></div>
-      <div class="privacy-note"><span>▣</span> Файл не отправляется на сервер. Анализ выполняется локально.</div>
-      <button class="demo-link" id="loadDemo">Посмотреть демо на примере данных →</button>
-    </div>
-  </div>
+  <script src="./config.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
