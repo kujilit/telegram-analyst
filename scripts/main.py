@@ -94,5 +94,5 @@ async def analyze_channel(
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Ошибка анализа тональности: {exc}") from exc
 
-    records = analyzed.replace({pd.NA: None}).to_dict(orient="records")
+    records = analyzed.astype(object).where(pd.notna(analyzed), None).to_dict(orient="records")
     return {"channel": channel, "count": len(records), "data": records}
