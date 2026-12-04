@@ -27,8 +27,12 @@ function decodeHtml(value="") {
     .trim();
 }
 function textByClass(html, className) {
-  const re = new RegExp('<[^>]*class="[^"]*\\b' + className + '\\b[^"]*"[^>]*>([\\s\\S]*?)<\\/[^>]+>', "i");
-  return decodeHtml(html.match(re)?.[1] || "");
+  const re = new RegExp('<(div|span|a)[^>]*class="[^"]*\\b' + className + '\\b[^"]*"[^>]*>', "i");
+  const match = re.exec(html);
+  if (!match) return "";
+  const rest = html.slice(match.index + match[0].length);
+  const close = rest.indexOf("</" + match[1].toLowerCase() + ">");
+  return decodeHtml(close >= 0 ? rest.slice(0, close) : rest);
 }
 function numeric(value="") {
   const cleaned = value.replace(/,/g, ".").replace(/[^\d.kKmM]/g, "").toLowerCase();
@@ -52,7 +56,7 @@ function sentiment(text) {
     model_score: normalized,
   };
 }
-function parseMessages(html, channel) {
+function parseMessages(html) {
   const starts = [...html.matchAll(/<div class="tgme_widget_message_wrap[^"]*"[^>]*>/g)].map(m => m.index);
   const rows = [];
   for (let i=0; i<starts.length; i++) {
@@ -119,7 +123,7 @@ export default {
         });
         if (!response.ok) return json({ error: "Telegram вернул HTTP " + response.status + ". Проверьте username и публичность канала." }, 502);
         const html = await response.text();
-        const batch = parseMessages(html, channel);
+        const batch = parseMessages(html);
         if (!batch.length) break;
         let oldest = Infinity;
         for (const row of batch) {
