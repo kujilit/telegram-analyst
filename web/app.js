@@ -33,7 +33,7 @@
       $('channelHint').textContent='Frontend опубликован на GitHub Pages. Для получения данных нужен запущенный FastAPI backend.';
       return;
     }
-    const normalizedChannel = channel.trim().replace(/^https?:\/\/(www\.)?t\.me\//i, '').replace(/^@/, '').replace(/\/$/, '');
+    const normalizedChannel = channel.trim().replace(/^https?:\/\/(www\.)?t\.me\//i, '').replace(/^@/, '').replace(/^s\//, '').split(/[/?#]/)[0];
     if (!/^[a-zA-Z0-9_]{4,}$/.test(normalizedChannel)) {
       showToast('Введите @username или публичную ссылку t.me');
       return;
