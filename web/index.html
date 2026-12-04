@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101114" />
+  <meta name="description" content="Персональная аналитика Telegram — итоги вашего года." />
+  <title>Telegram Wrapped — итоги вашего года</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Telegram Wrapped home">
+        <span class="brand-mark">t.</span>
+        <span>telegram<span class="brand-muted">/wrapped</span></span>
+      </a>
+      <div class="side-label">РАЗДЕЛЫ</div>
+      <nav class="nav">
+        <a class="nav-link active" href="#overview"><span>◫</span> Обзор года</a>
+        <a class="nav-link" href="#activity"><span>⌁</span> Активность</a>
+        <a class="nav-link" href="#audience"><span>◎</span> Реакция аудитории</a>
+        <a class="nav-link" href="#mood"><span>◒</span> Настроение</a>
+        <a class="nav-link" href="#details"><span>▤</span> Сообщения</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy"><span class="privacy-dot"></span><div><b>Данные остаются у вас</b><small>Обработка в браузере</small></div></div>
+        <button class="side-upload" id="sideUpload">＋ Загрузить данные</button>
+        <div class="side-foot">TELEGRAM WRAPPED · 2026</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs">МОЯ АНАЛИТИКА <span>/</span> <b id="crumbYear">2025</b></div>
+        <div class="top-actions">
+          <span class="status"><i></i> Локальный режим</span>
+          <button class="icon-btn" id="themeToggle" title="Переключить тему">◐</button>
+          <button class="top-upload" id="topUpload">Импорт данных <span>↥</span></button>
+        </div>
+      </header>
+
+      <section class="hero" id="overview">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> ВАШ ГОД В TELEGRAM</div>
+          <h1>Год, который<br>остался <em>в сообщениях.</em></h1>
+          <p>Посмотрите на свой год со стороны. Цифры, привычки и настроение — всё в одном месте.</p>
+          <div class="hero-meta"><span class="avatar" id="channelAvatar">T</span><span id="channelLabel">Ваш Telegram-канал</span><span class="meta-sep">·</span><span id="periodLabel">январь — декабрь 2025</span></div>
+          <div class="hero-actions"><button class="primary-btn" id="shareBtn">Поделиться итогами <span>↗</span></button><button class="text-btn" id="downloadReport">Скачать отчёт ↓</button></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="art-spark spark-a">✳</div><div class="art-spark spark-b">✳</div>
+          <div class="art-card card-back"><span>YEAR IN REVIEW</span><b>20<br>25</b></div>
+          <div class="art-card card-front"><div class="paper-top"><span>TELEGRAM</span><span>№ 001</span></div><div class="paper-symbol">t<span>.</span></div><div class="paper-bottom">YOUR STORY<br><b>IN NUMBERS</b></div></div>
+          <div class="art-note">made of<br>messages <span>↗</span></div>
+        </div>
+        <div class="hero-index">01 <span>—</span> 05</div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-head"><div><div class="eyebrow">01 / ГЛАВНОЕ</div><h2>В цифрах и фактах</h2></div><div class="year-select-wrap"><label for="yearSelect">ГОД</label><select id="yearSelect"><option value="2025">2025</option></select></div></div>
+        <div class="kpi-grid">
+          <article class="kpi kpi-dark"><div class="kpi-top"><span>СООБЩЕНИЙ</span><span class="kpi-icon">✳</span></div><strong id="totalMessages">—</strong><div class="kpi-bottom">всего за год</div><div class="kpi-decoration">MSG</div></article>
+          <article class="kpi"><div class="kpi-top"><span>ПРОСМОТРОВ</span><span class="kpi-icon">◉</span></div><strong id="totalViews">—</strong><div class="kpi-bottom">суммарно у сообщений</div><div class="kpi-mini" id="viewsNote">—</div></article>
+          <article class="kpi"><div class="kpi-top"><span>РЕАКЦИЙ</span><span class="kpi-icon">♡</span></div><strong id="totalReactions">—</strong><div class="kpi-bottom">оставили читатели</div><div class="kpi-mini" id="reactionRate">—</div></article>
+          <article class="kpi"><div class="kpi-top"><span>СЛОВ</span><span class="kpi-icon">Aa</span></div><strong id="totalWords">—</strong><div class="kpi-bottom">написано за год</div><div class="kpi-mini" id="avgWords">—</div></article>
+        </div>
+      </section>
+
+      <section class="section-block" id="activity">
+        <div class="section-head"><div><div class="eyebrow">02 / РИТМ</div><h2>Когда вы были на связи</h2><p class="section-sub">Распределение публикаций в течение года</p></div><div class="chart-legend"><span><i class="legend-dot"></i> Сообщения</span></div></div>
+        <div class="panel activity-panel">
+          <div class="panel-title"><div><b>Динамика активности</b><small>Количество сообщений по месяцам</small></div><div class="panel-stat"><strong id="peakMonth">—</strong><small>самый активный месяц</small></div></div>
+          <div class="chart-wrap chart-tall"><canvas id="monthlyChart"></canvas></div>
+          <div class="months-strip"><span>ЯНВ</span><span>ФЕВ</span><span>МАР</span><span>АПР</span><span>МАЙ</span><span>ИЮН</span><span>ИЮЛ</span><span>АВГ</span><span>СЕН</span><span>ОКТ</span><span>НОЯ</span><span>ДЕК</span></div>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title"><div><b>Ваше время</b><small>Активность по часам суток</small></div><span class="tiny-tag">0—23 Ч</span></div>
+            <div class="chart-wrap"><canvas id="hourChart"></canvas></div>
+            <div class="insight" id="hourInsight">—</div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><div><b>Дни недели</b><small>Когда чаще выходили на связь</small></div></div>
+            <div class="chart-wrap"><canvas id="weekdayChart"></canvas></div>
+            <div class="insight" id="weekdayInsight">—</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="audience">
+        <div class="section-head"><div><div class="eyebrow">03 / АУДИТОРИЯ</div><h2>Как отвечали читатели</h2><p class="section-sub">Вовлечённость и обратная связь</p></div></div>
+        <div class="two-col audience-grid">
+          <div class="panel audience-main">
+            <div class="panel-title"><div><b>Взаимодействия</b><small>Все реакции, ответы и пересылки</small></div><span class="tiny-tag">ЗА ГОД</span></div>
+            <div class="interaction-total" id="interactionsTotal">—</div>
+            <div class="stacked-bar"><span id="reactionBar"></span><span id="replyBar"></span><span id="forwardBar"></span></div>
+            <div class="interaction-legend">
+              <div><i class="legend-dot dot-violet"></i><span>Реакции</span><b id="legendReactions">—</b></div>
+              <div><i class="legend-dot dot-blue"></i><span>Ответы</span><b id="legendReplies">—</b></div>
+              <div><i class="legend-dot dot-orange"></i><span>Пересылки</span><b id="legendForwards">—</b></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><div><b>Просмотры</b><small>Среднее на одну публикацию</small></div></div>
+            <div class="views-number" id="avgViews">—</div>
+            <div class="views-label">просмотров на сообщение</div>
+            <div class="views-divider"></div>
+            <div class="stat-row"><span>Медиана просмотров</span><b id="medianViews">—</b></div>
+            <div class="stat-row"><span>Максимум просмотров</span><b id="maxViews">—</b></div>
+            <div class="stat-row"><span>Сообщений с медиа</span><b id="mediaCount">—</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="mood">
+        <div class="section-head"><div><div class="eyebrow">04 / НАСТРОЕНИЕ</div><h2>Эмоциональный фон</h2><p class="section-sub">Что преобладало в ваших сообщениях</p></div></div>
+        <div class="two-col">
+          <div class="panel sentiment-panel">
+            <div class="panel-title"><div><b>Тональность сообщений</b><small>Классификация языковой моделью</small></div><span class="tiny-tag">AI ANALYSIS</span></div>
+            <div class="sentiment-content"><div class="donut-wrap"><canvas id="sentimentChart"></canvas><div class="donut-center"><strong id="sentimentPercent">—</strong><small>позитивных</small></div></div>
+              <div class="sentiment-legend"><div><i class="sent-dot positive"></i><span>Позитивные</span><b id="positiveCount">—</b></div><div><i class="sent-dot neutral"></i><span>Нейтральные</span><b id="neutralCount">—</b></div><div><i class="sent-dot negative"></i><span>Негативные</span><b id="negativeCount">—</b></div></div></div>
+            <div class="sentiment-foot" id="sentimentFoot">—</div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><div><b>Средняя оценка</b><small>Динамика тональности в течение года</small></div></div>
+            <div class="mood-score" id="moodScore">—</div><div class="mood-score-label">средний sentiment score</div>
+            <div class="chart-wrap"><canvas id="moodChart"></canvas></div>
+            <div class="score-scale"><span>−1 негатив</span><span>0 нейтрально</span><span>+1 позитив</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="details">
+        <div class="section-head"><div><div class="eyebrow">05 / АРХИВ</div><h2>Сообщения года</h2><p class="section-sub">Найдите публикации с наибольшим откликом</p></div><button class="outline-btn" id="exportCsv">Экспорт CSV ↓</button></div>
+        <div class="panel table-panel">
+          <div class="table-toolbar"><div class="tab-group"><button class="filter-tab active" data-sort="views">По просмотрам</button><button class="filter-tab" data-sort="reactions">По реакциям</button><button class="filter-tab" data-sort="date">Новые</button></div><span class="tiny-tag" id="tableCount">0 СООБЩЕНИЙ</span></div>
+          <div class="table-scroll"><table><thead><tr><th>СООБЩЕНИЕ</th><th>ДАТА</th><th>ПРОСМОТРЫ</th><th>РЕАКЦИИ</th><th>ТОНАЛЬНОСТЬ</th></tr></thead><tbody id="messagesTable"><tr><td colspan="5" class="empty-cell">Загрузите файл анализа, чтобы увидеть сообщения</td></tr></tbody></table></div>
+          <div class="table-footer"><span id="tablePageInfo">—</span><div><button class="pagination" id="prevPage" disabled>←</button><button class="pagination" id="nextPage" disabled>→</button></div></div>
+        </div>
+      </section>
+
+      <footer class="footer"><div class="brand"><span class="brand-mark">t.</span><span>telegram<span class="brand-muted">/wrapped</span></span></div><span>Сделано из сообщений. Данные не покидают ваш браузер.</span><span>© 2026</span></footer>
+    </main>
+  </div>
+
+  <input id="fileInput" type="file" accept=".json,.csv,application/json,text/csv" hidden />
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal-backdrop" id="welcomeModal">
+    <div class="welcome-modal">
+      <button class="modal-close" id="closeModal" aria-label="Закрыть">×</button>
+      <div class="modal-mark">t.</div><div class="eyebrow">ВАША ИСТОРИЯ В ЦИФРАХ</div>
+      <h2>Начнём с ваших<br><em>данных.</em></h2>
+      <p>Загрузите JSON или CSV, полученный в результате анализа Telegram. Мы построим персональный отчёт прямо в браузере.</p>
+      <div class="dropzone" id="dropzone"><div class="upload-icon">↥</div><b>Перетащите файл сюда</b><span>или <button id="browseFile">выберите на компьютере</button></span><small>JSON или CSV · до 50 МБ</small></div>
+      <div class="privacy-note"><span>▣</span> Файл не отправляется на сервер. Анализ выполняется локально.</div>
+      <button class="demo-link" id="loadDemo">Посмотреть демо на примере данных →</button>
+    </div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
