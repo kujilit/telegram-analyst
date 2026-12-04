@@ -94,7 +94,7 @@ export default {
     if (request.method !== "GET" && request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
     const channelRaw = url.searchParams.get("channel") || "";
-    const channel = channelRaw.trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?t\.me\//i, "").replace(/\/$/, "");
+    const channel = channelRaw.trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?t\.me\//i, "").replace(/^s\//, "").split(/[/?#]/)[0];
     if (!/^[a-zA-Z0-9_]{4,}$/.test(channel)) return json({ error: "Введите username публичного канала" }, 400);
 
     const year = Number(url.searchParams.get("year")) || new Date().getUTCFullYear();
