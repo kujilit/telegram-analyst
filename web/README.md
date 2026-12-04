@@ -1,62 +1,63 @@
-# Telegram Wrapped — статическая веб-аналитика
+# Telegram Wrapped — веб-интерфейс
 
-Веб-интерфейс для просмотра аналитики и годовых итогов Telegram. Приложение работает на стороне браузера: загруженный пользователем файл не отправляется на сервер.
+Статический интерфейс GitHub Pages для анализа публичных Telegram-каналов.
 
-## Возможности
+## Как это работает
 
-- Импорт CSV и JSON.
-- Поддержка JSON-массивов и API-ответа с массивом в поле `data`, `messages`, `results` или `items`.
-- Годовой обзор: сообщения, просмотры, реакции и слова.
-- Активность по месяцам, часам и дням недели.
-- Вовлечённость: реакции, ответы, пересылки, просмотры и медиа.
-- Распределение тональности и средняя оценка, если эти поля присутствуют в выгрузке.
-- Таблица лучших сообщений, экспорт CSV и краткий JSON-отчёт.
-- Светлая/тёмная тема, адаптивная вёрстка, демо-режим.
+1. Пользователь вводит `@username` или ссылку `https://t.me/channel`.
+2. Выбирает год.
+3. Браузер отправляет запрос в FastAPI backend.
+4. Backend получает сообщения через Telethon, рассчитывает тональность и возвращает JSON.
+5. Интерфейс строит графики и сводку.
 
-## Формат данных
+GitHub Pages размещает только frontend. Python/Telethon и модель тональности должны работать на отдельном сервере.
 
-Минимальные поля: `date` и `text`. Дополнительные поля: `id`, `views`, `forwards`, `replies`, `reactions`, `has_media`, `word_count`, `sentiment`, `confidence`, `final_sentiment_score`.
+## Настройка frontend
 
-Для CSV ожидается заголовок. Для JSON допустим массив записей либо объект с массивом в одном из полей `data`, `messages`, `results`, `items`.
+В `config.js` укажите публичный URL backend:
 
-Пример:
-```json
-[
-  {
-    "id": 1,
-    "date": "2025-01-02T12:30:00Z",
-    "text": "Пример сообщения",
-    "views": 1200,
-    "forwards": 4,
-    "replies": 2,
-    "reactions": 18,
-    "has_media": false,
-    "word_count": 3,
-    "sentiment": "POSITIVE",
-    "confidence": 0.94,
-    "final_sentiment_score": 0.71
-  }
-]
+```js
+window.TELEGRAM_ANALYST_API_URL = "https://your-api-domain.example";
 ```
 
-## Локальный запуск
+Backend должен быть доступен по HTTPS и разрешать CORS для домена GitHub Pages, например:
 
-Откройте `index.html` через локальный HTTP-сервер из корня репозитория:
+`https://kujilit.github.io`
+
+## Запуск backend
+
+Установите зависимости и задайте переменные окружения:
+
+- `API_ID` — Telegram API ID из my.telegram.org
+- `API_HASH` — Telegram API Hash
+- `SESSION_STRING` — Telethon StringSession авторизованного аккаунта
+- `FRONTEND_ORIGINS` — разрешённые origins через запятую, например `https://kujilit.github.io`
+
+Запуск:
 
 ```bash
-python -m http.server 8000
+pip install -r requirements.txt
+uvicorn scripts.main:app --host 0.0.0.0 --port 8000
 ```
 
-Перейдите по адресу `http://localhost:8000/web/`.
+Проверка:
 
-Chart.js подключается с jsDelivr CDN, поэтому для графиков во время загрузки страницы необходим интернет.
+```bash
+curl https://your-api-domain.example/health
+```
 
-## Публикация
+Для создания `SESSION_STRING` один раз авторизуйте Telethon-клиент локально и сохраните строку в секреты хостинга. Не публикуйте API_HASH или SESSION_STRING в GitHub и не передавайте их в браузер.
 
-Workflow `.github/workflows/pages.yml` публикует содержимое корня репозитория при push в `main`.
+## API
 
-В настройках репозитория откройте **Settings → Pages** и выберите **GitHub Actions** в качестве Build and deployment source. После merge изменений workflow запустится автоматически. Поскольку репозиторий называется `telegram-analyst`, ожидаемый адрес проекта: `https://kujilit.github.io/telegram-analyst/` (веб-интерфейс также доступен по пути `/web/`).
+`POST /analyze?channel=durov&date_from=2025-01-01T00:00:00Z&date_to=2025-12-31T23:59:59Z&limit=10000`
 
-## Приватность
+Ответ содержит `channel`, `count` и массив `data`.
 
-Файлы читаются через File API, данные обрабатываются в памяти вкладки. Нет API-запросов с содержимым файла, cookies, аккаунтов или backend. Не помещайте персональные выгрузки в публичную папку репозитория.
+## Ограничения
+
+- Канал должен быть публичным и доступным Telegram-аккаунту, чья Telethon-сессия используется backend.
+- Сбор и анализ больших каналов может занять несколько минут; сейчас запрос синхронный и имеет лимит 10 000 сообщений.
+- Модель Transformers загружается на backend и требует достаточно памяти/диска.
+- Не используйте бесплатный хостинг с ограничениями памяти, не проверив, что он способен загрузить PyTorch и модель.
+- Не вводите секреты Telegram API на сайте: они хранятся только в переменных окружения backend.
