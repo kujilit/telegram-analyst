@@ -52,7 +52,7 @@
       if(!Array.isArray(data) || !data.length) throw new Error('За выбранный год публикаций не найдено');
       allRows=data.map(normalize).filter(x=>x.date);
       if(!allRows.length) throw new Error('API вернул данные без корректных дат');
-      dataReady=true;selectedYear=year;
+      dataReady=true;selectedYear=year;document.querySelector('.shell').classList.add('has-data');
       $('yearSelect').innerHTML='<option value="'+year+'">'+year+'</option>';
       $('yearSelect').value=year;
       $('channelLabel').textContent='@'+normalizedChannel;
